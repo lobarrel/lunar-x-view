@@ -1,0 +1,52 @@
+# Dual-encoder baseline for Lunar X-view (T4 / Kaggle friendly)
+
+data:
+  root: data/raw                 # unzipped Zenodo dump (train/, test/)
+  cache_dir: data/cache          # compact tiles + resized panos
+  region: train                  # train | test (preprocess / predict)
+  map_filename: null             # auto-detect *.png in map/
+  metadata_filename: null        # auto-detect *metadata*.json in map/
+  labels_filename: labels.csv
+  panorama_ext: .png
+
+tiling:
+  tile_size: 256                 # pixels (~1.28 km at 5 m/px)
+  stride: 128                    # 50% overlap
+  min_coverage: 0.95             # drop tiles with too much padding
+
+images:
+  pano_size: [384, 768]          # (H, W) after resize; keep wide aspect
+  map_size: [256, 256]           # resize tile before encoder
+  grayscale_to_rgb: true         # timm backbones expect 3ch
+
+split:
+  # Geographic holdout: sort by x, hold out rightmost fraction as val.
+  val_fraction: 0.15
+  seed: 42
+
+model:
+  backbone: deit_small_patch16_224
+  pretrained: true
+  embed_dim: 512                 # projection head output
+  dropout: 0.0
+
+train:
+  epochs: 40
+  batch_size: 32                 # fits 16GB T4 with AMP + DeiT-S
+  num_workers: 4
+  lr: 3.0e-5
+  weight_decay: 0.03
+  warmup_epochs: 2
+  temperature: 0.07              # InfoNCE
+  amp: true
+  grad_clip: 1.0
+  log_every: 50
+  save_every: 5
+  output_dir: runs/dual_encoder
+  resume: null
+
+infer:
+  checkpoint: runs/dual_encoder/best.pt
+  top_k: 5                       # retrieve K tiles, take best
+  batch_size: 64
+  output_json: submissions/submission.json

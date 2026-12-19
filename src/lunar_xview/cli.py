@@ -20,9 +20,10 @@ def _add_config_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--set",
         dest="overrides",
-        action="append",
+        nargs="+",
+        action="extend",
         default=[],
-        help="Dotted override, e.g. train.batch_size=16",
+        help="Dotted overrides, e.g. --set train.batch_size=16 train.epochs=1",
     )
 
 

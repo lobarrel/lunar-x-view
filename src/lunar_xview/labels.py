@@ -12,7 +12,17 @@ def _normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
     lower = {c: c.strip().lower() for c in df.columns}
     inv = {v: k for k, v in lower.items()}
 
-    id_candidates = ["id", "pano", "panorama", "filename", "file", "name", "image"]
+    id_candidates = [
+        "id",
+        "pano",
+        "pano_id",
+        "panorama",
+        "panorama_id",
+        "filename",
+        "file",
+        "name",
+        "image",
+    ]
     x_candidates = ["x", "easting", "lon", "longitude"]
     y_candidates = ["y", "northing", "lat", "latitude"]
 
